@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(shopId) { return signedIn() && request.auth.uid == shopId; }
+    function isMember(shopId) { return signedIn() && exists(/databases/$(database)/documents/shops/$(shopId)/members/$(request.auth.uid)); }
+    match /shops/{shopId} {
+      allow create: if isOwner(shopId) && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isOwner(shopId);
+      allow update, delete: if isOwner(shopId);
+      match /members/{memberId} {
+        allow read: if isOwner(shopId) || (signedIn() && request.auth.uid == memberId);
+        allow create: if signedIn() && request.auth.uid == memberId && request.resource.data.role == 'staff' && request.resource.data.shopId == shopId && get(/databases/$(database)/documents/shops/$(shopId)).data.joinCode == request.resource.data.joinCode;
+        allow update, delete: if isOwner(shopId);
+      }
+      match /data/{docId} {
+        allow read, write: if isOwner(shopId) || isMember(shopId);
+      }
+    }
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId && ((request.resource.data.role == 'owner' && request.resource.data.shopId == userId) || (request.resource.data.role == 'staff' && exists(/databases/$(database)/documents/shops/$(request.resource.data.shopId)/members/$(userId))));
+      allow update: if signedIn() && request.auth.uid == userId && request.resource.data.role == resource.data.role && request.resource.data.shopId == resource.data.shopId;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+  }
+}

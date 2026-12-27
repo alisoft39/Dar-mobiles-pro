@@ -245,55 +245,135 @@ $('modelForm').onsubmit=e=>{e.preventDefault();let id=$('modelId').value,m={id:i
 $('resetModel').onclick=()=>{$('modelForm').reset();$('modelId').value='';$('minStock').value=2};
 $('imeiForm').onsubmit=e=>{e.preventDefault();let imei=$('imei').value.trim();if(db.phones.some(p=>p.imei.toLowerCase()===imei.toLowerCase()||($('imei2').value.trim()&&p.imei2.toLowerCase()===$('imei2').value.trim().toLowerCase()))){alert('This IMEI is already registered.');return}let m=model($('imeiModel').value);if(!m)return;db.phones.push({id:crypto.randomUUID(),modelId:m.id,imei,imei2:$('imei2').value.trim(),info:$('phoneInfo').value.trim(),cost:+$('phoneCost').value||m.cost,status:'In Stock'});e.target.reset();save();alert('Phone added to stock.')};
 $('stockSearch').oninput=render;
-// Camera-based barcode scanning; no handheld scanner required.
-let scanStream=null, scanFrame=null, scanTarget=null, scanBusy=false;
+
+// Camera-based barcode scanning with ZXing fallback for laptops.
+let scanStream=null, scanFrame=null, scanTarget=null, scanBusy=false, scanControls=null;
+
 async function stopCameraScanner(){
-  if(scanFrame)cancelAnimationFrame(scanFrame);
+  if(scanFrame) cancelAnimationFrame(scanFrame);
   scanFrame=null;
-  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());
+
+  if(scanControls){
+    scanControls.stop();
+    scanControls=null;
+  }
+
+  if(scanStream) scanStream.getTracks().forEach(t=>t.stop());
   scanStream=null;
+
   $('scannerVideo').srcObject=null;
   $('cameraScanner').classList.add('hidden');
   scanBusy=false;
 }
+
 async function startCameraScanner(targetId){
   scanTarget=targetId;
-  if(!('BarcodeDetector' in window)){
-    alert('Is browser mein built-in barcode camera scanning supported nahi. Latest Google Chrome/Edge use karein, ya IMEI manually type karein.');
-    return;
-  }
+
   if(!navigator.mediaDevices?.getUserMedia){
-    alert('Camera access available nahi. Website ko HTTPS par open karein ya supported browser use karein.');
+    alert('Camera access available nahi. Website HTTPS par open karein.');
     return;
   }
+
+  // Laptop fallback: use ZXing if BarcodeDetector is unavailable.
+  if(!('BarcodeDetector' in window)){
+    try{
+      $('cameraScanner').classList.remove('hidden');
+      $('scannerMessage').textContent='Laptop camera scanner load ho raha hai...';
+
+      const {BrowserMultiFormatReader}=await import(
+        'https://esm.sh/@zxing/browser@0.1.5'
+      );
+
+      const reader=new BrowserMultiFormatReader();
+      const video=$('scannerVideo');
+
+      scanControls=await reader.decodeFromVideoDevice(
+        undefined,
+        video,
+        (result,error,controls)=>{
+          if(controls) scanControls=controls;
+
+          if(result && !scanBusy){
+            scanBusy=true;
+            const value=result.getText().trim();
+
+            $(scanTarget).value=value;
+            $(scanTarget).dispatchEvent(
+              new Event('input',{bubbles:true})
+            );
+
+            if(scanTarget==='saleBarcodeSearch'){
+              findSalePhone(value);
+            }
+
+            stopCameraScanner();
+          }
+        }
+      );
+
+      $('scannerMessage').textContent='Barcode ko laptop webcam ke samne rakhein...';
+    }catch(err){
+      await stopCameraScanner();
+      alert('Scanner start nahi hua. Camera permission aur internet connection check karein.');
+    }
+    return;
+  }
+
+  // Existing BarcodeDetector scanner for supported browsers.
   try{
     const formats=await BarcodeDetector.getSupportedFormats();
-    const wanted=['code_128','code_39','ean_13','ean_8','upc_a','upc_e','qr_code','data_matrix','itf','codabar'];
-    const detector=new BarcodeDetector({formats:wanted.filter(x=>formats.includes(x))});
-    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const wanted=[
+      'code_128','code_39','ean_13','ean_8',
+      'upc_a','upc_e','qr_code','data_matrix','itf','codabar'
+    ];
+
+    const detector=new BarcodeDetector({
+      formats:wanted.filter(x=>formats.includes(x))
+    });
+
+    scanStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}},
+      audio:false
+    });
+
     $('cameraScanner').classList.remove('hidden');
     $('scannerMessage').textContent='Barcode ko camera ke samne rakhein...';
-    const video=$('scannerVideo');video.srcObject=scanStream;await video.play();
+
+    const video=$('scannerVideo');
+    video.srcObject=scanStream;
+    await video.play();
+
     const detect=async()=>{
-      if(!scanStream||scanBusy)return;
+      if(!scanStream || scanBusy) return;
+
       try{
         const codes=await detector.detect(video);
-        if(codes.length&&codes[0].rawValue){
+
+        if(codes.length && codes[0].rawValue){
           scanBusy=true;
           const value=codes[0].rawValue.trim();
+
           $(scanTarget).value=value;
-          $(scanTarget).dispatchEvent(new Event('input',{bubbles:true}));
-          if(scanTarget==='saleBarcodeSearch')findSalePhone(value);
+          $(scanTarget).dispatchEvent(
+            new Event('input',{bubbles:true})
+          );
+
+          if(scanTarget==='saleBarcodeSearch'){
+            findSalePhone(value);
+          }
+
           await stopCameraScanner();
           return;
         }
       }catch(err){}
-      if(scanStream)scanFrame=requestAnimationFrame(detect);
+
+      if(scanStream) scanFrame=requestAnimationFrame(detect);
     };
+
     scanFrame=requestAnimationFrame(detect);
   }catch(err){
     await stopCameraScanner();
-    alert('Camera start nahi ho saka. Browser camera permission allow karein aur ensure karein ke camera kisi doosri app mein busy na ho.');
+    alert('Camera start nahi ho saka. Camera permission check karein.');
   }
 }
 function findSalePhone(value){

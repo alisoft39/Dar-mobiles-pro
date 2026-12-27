@@ -275,7 +275,7 @@ async function startCameraScanner(targetId){
   }
 
   // Laptop fallback: use ZXing if BarcodeDetector is unavailable.
-  if(!('BarcodeDetector' in window)){
+  if(!('BarcodeDetector' in window) ||   !/Android|iphone|ipad|ipod/i.test(navigator.userAgent)){
     try{
       $('cameraScanner').classList.remove('hidden');
       $('scannerMessage').textContent='Laptop camera scanner load ho raha hai...';

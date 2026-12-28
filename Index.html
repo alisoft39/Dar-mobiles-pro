@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAR MOBILES PRO — Smart Inventory</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--green:#16845b;--red:#c43d4b;--muted:#66788a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Arial,sans-serif;color:#172536}
+header{background:var(--navy);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}header small{opacity:.8}
+main{max-width:1350px;margin:20px auto;padding:0 15px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+button,.tab{border:0;border-radius:7px;padding:10px 13px;background:#e5edf5;color:#17324b;cursor:pointer;font-weight:600}
+button.primary,.tab.active{background:var(--blue);color:white}button.good{background:var(--green);color:white}button.danger{background:#fff0f0;color:var(--red)}button.dark{background:var(--navy);color:white}
+.panel,.metric{background:white;border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px #10243a08}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:11px;margin-bottom:15px}
+.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:8px}
+h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px}
+.field{margin-bottom:9px}label{display:block;color:#536579;font-size:12px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6e2;border-radius:7px;background:#fff;font:inherit;color:#172536}
+textarea{min-height:70px;resize:vertical}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f7f9fc;color:#596c7f;font-size:12px;position:sticky;top:0}
+.muted{color:var(--muted)}.hidden{display:none}.notice{background:#eef6ff;color:#285477;border-radius:7px;padding:10px;margin-bottom:12px;font-size:12px}
+.pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#e8f6ef;color:#13734d;font-size:11px}.low{background:#fff1dc;color:#995800}.bad{background:#fff0f0;color:#b52d3b}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.right{text-align:right}
+footer{text-align:center;color:#738293;font-size:12px;padding:10px}.page{min-height:300px}
+@media(max-width:600px){header{padding:14px}main{margin:12px auto}.panel{padding:12px}.tab{flex:1}header h1{font-size:19px}}
+@media print{header,.tabs,.no-print,footer{display:none!important}body{background:white}.panel{box-shadow:none;border:0}main{max-width:none;margin:0;padding:0}.page{display:none!important}#invoicePrint{display:block!important}}
+
+/* DAR MOBILES PRO premium dark interface */
+:root{--navy:#090f1d;--blue:#38bdf8;--bg:#080d18;--line:#24344b;--green:#16c784;--red:#fb7185;--muted:#9aabc2}
+body{background:radial-gradient(ellipse at 20% -10%,#173052 0%,#080d18 48%);color:#e8f0fc;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+header{background:linear-gradient(110deg,#0c1729,#132944 60%,#0b1728);border-bottom:1px solid #2b4563;box-shadow:0 12px 35px #0006;position:sticky;top:0;z-index:50}
+header h1{letter-spacing:1.5px;font-weight:850}header small{color:#a8c2df}
+.panel,.metric{background:linear-gradient(145deg,#111e31,#0d1728);border:1px solid #263b57;border-radius:16px;box-shadow:0 12px 30px #0003;transition:transform .22s,border-color .22s}
+.metric:hover,.panel:hover{transform:translateY(-2px);border-color:#3e719e}
+.metric strong{color:#f1f7ff}.metric span,label{color:#9eb4ce}
+button,.tab{background:#1b2b42;color:#e4efff;border:1px solid #304b6b;border-radius:10px;transition:transform .18s,box-shadow .18s,background .18s}
+button:hover,.tab:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0005;background:#294566}
+button.primary,.tab.active{background:linear-gradient(120deg,#0879bd,#2563eb);border-color:#3ca8ec;color:#fff}
+button.good{background:linear-gradient(120deg,#087f62,#10b981);color:#fff}
+button.danger{background:#3b1c2a;color:#ffc5d0;border-color:#71354a}
+input,select,textarea{background:#0a1424;color:#eaf3ff;border:1px solid #304662;border-radius:9px}
+input:focus,select:focus,textarea:focus{outline:2px solid #38bdf8;outline-offset:1px}
+th{background:#14253b;color:#bcd0e8}td{border-color:#253952}.notice{background:#122d45;color:#a9d7f8;border:1px solid #245274}.muted{color:#9aabc2}
+.pill{background:#103d35;color:#8df2c7}.low{background:#49351c;color:#ffd28a}.bad{background:#482331;color:#ffb5c4}
+footer{color:#748ba8}.cloud-status{font-size:12px;color:#9ee8c8;padding:7px 10px;border-radius:20px;background:#0d332c;border:1px solid #1a6653}.cloud-status.offline{color:#ffd18a;background:#3d2d16;border-color:#775a25}.user-badge{font-size:12px;color:#d5e8ff}
+.auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#1b4268,#080d18 65%);overflow:auto}
+.auth-gate.hidden{display:none}.auth-card{width:min(560px,100%);padding:30px;border:1px solid #345477;border-radius:24px;background:linear-gradient(145deg,#14253a,#0b1423);box-shadow:0 25px 80px #0009;text-align:center}
+.brand-mark{width:64px;height:64px;margin:0 auto 12px;border-radius:19px;display:grid;place-items:center;font-size:23px;font-weight:900;color:#061323;background:linear-gradient(135deg,#67e8f9,#3b82f6);box-shadow:0 9px 28px #0ea5e955}
+.auth-card h1{margin:0;font-size:25px;letter-spacing:1.5px}.auth-sub{color:#9eb4ce;margin:8px 0 22px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}.auth-grid label{font-size:12px}.auth-grid input{margin-top:6px}.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.auth-actions #loginBtn{grid-column:span 2}.auth-message{font-size:13px;color:#b8cbe2;min-height:34px;margin:16px 0 8px}.auth-foot{color:#728ba8}.auth-message.error{color:#ff9cae}.auth-message.success{color:#8ff0c7}
+@media(max-width:600px){.auth-grid{grid-template-columns:1fr}.auth-card{padding:22px}.auth-actions{grid-template-columns:1fr}.auth-actions #loginBtn{grid-column:auto}header{position:relative}.cloud-status{order:3}}
+
+</style></head>
+<body>
+
+<section id="authGate" class="auth-gate">
+ <div class="auth-card">
+  <div class="brand-mark">DM</div><h1>DAR MOBILES PRO</h1><p class="auth-sub">Secure Mobile Shop Management</p>
+  <div class="auth-grid">
+   <label>Full name (for new account)<input id="authName" autocomplete="name" placeholder="Your name"></label>
+   <label>Email address<input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com" required></label>
+   <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" required></label>
+   <label>Owner Shop ID (Staff only)<input id="authShopId" placeholder="Owner shares this ID with staff"></label>
+   <label>Staff Join Code (Staff only)<input id="authJoinCode" placeholder="Ask shop owner for join code"></label>
+  </div>
+  <div class="auth-actions">
+   <button id="loginBtn" class="primary">Sign In</button>
+   <button id="ownerRegisterBtn" class="good">Create Owner Account</button>
+   <button id="staffRegisterBtn">Register as Staff</button>
+  </div>
+  <p id="authMessage" class="auth-message">Sign in to open your shop inventory. First-time owners should create an Owner account.</p>
+  <small class="auth-foot">Your shop data is stored in your Firebase cloud database. Use a strong password.</small>
+ </div>
+</section>
+
+<header class="hidden"><div><h1>📱 DAR MOBILES PRO</h1><small>Smart Inventory • IMEI • Accounts • Live Cloud Sync</small></div><div class="row" style="flex:0 1 auto"><span id="cloudStatus" class="cloud-status">● Connecting…</span><span id="userBadge" class="user-badge"></span><button id="logoutBtn" class="danger">Logout</button><button id="backupBtn">Backup</button><button id="restoreBtn">Restore</button><input type="file" id="restoreFile" accept=".json" hidden></div></header>
+<main class="hidden">
+<nav class="tabs no-print">
+<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="inventory">Inventory / IMEI</button><button class="tab" data-page="purchase">Purchase</button><button class="tab" data-page="sale">New Sale</button><button class="tab" data-page="parties">Customers & Suppliers</button><button class="tab" data-page="cashbook">Cashbook</button><button class="tab" data-page="reports">Reports</button><button class="tab" data-page="settings">Settings</button>
+</nav>
+<section id="dashboard" class="page"><div class="notice"><b>DEMO MODE:</b> Sample customers, suppliers, IMEI values and transactions are preloaded for presentation. These are fictional records — replace them with real shop data before business use.</div>
+<div class="cards">
+<div class="metric"><span>Products / Models</span><strong id="dModels">0</strong></div><div class="metric"><span>Phones in Stock</span><strong id="dUnits">0</strong></div><div class="metric"><span>Stock Cost Value</span><strong id="dStock">Rs 0</strong></div><div class="metric"><span>Sales Total</span><strong id="dSales">Rs 0</strong></div><div class="metric"><span>Customer Receivables</span><strong id="dDue">Rs 0</strong></div><div class="metric"><span>Cash Balance</span><strong id="dCash">Rs 0</strong></div>
+</div>
+<div class="panel"><h2>Low Stock / Alerts</h2><div id="alerts" class="muted">No alerts.</div></div>
+<div class="panel"><h2>Recent Activity</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Details</th><th>Amount</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+</section>
+<section id="inventory" class="page hidden">
+<div class="panel"><h2>Add / Edit Mobile Model</h2><form id="modelForm"><input id="modelId" type="hidden"><div class="grid">
+<div class="field"><label>Brand *</label><input id="brand" required placeholder="Samsung / Apple"></div><div class="field"><label>Model Name *</label><input id="model" required placeholder="iPhone 13 128GB"></div><div class="field"><label>Purchase Cost (Rs) *</label><input id="cost" type="number" min="0" required></div><div class="field"><label>Default Sale Price (Rs) *</label><input id="price" type="number" min="0" required></div><div class="field"><label>Low Stock Alert At</label><input id="minStock" type="number" min="0" value="2"></div></div><div class="actions"><button class="primary">Save Model</button><button type="button" id="resetModel">Clear</button></div></form></div>
+<div class="panel"><h2>Register Individual Phone / IMEI</h2><div class="notice">Add each handset separately using its unique IMEI or serial number. Duplicate IMEI numbers are blocked.</div>
+<form id="imeiForm"><div class="grid"><div class="field"><label>Mobile Model *</label><select id="imeiModel" required></select></div><div class="field"><label>IMEI 1 / Serial Number *</label><div class="row"><input id="imei" required maxlength="40" placeholder="Scan or type IMEI"><button type="button" id="scanImeiBtn">📷 Scan</button></div></div><div class="field"><label>IMEI 2 (optional)</label><input id="imei2" maxlength="40"></div><div class="field"><label>Color / Condition</label><input id="phoneInfo" placeholder="Black / New"></div><div class="field"><label>Purchase Cost (Rs)</label><input id="phoneCost" type="number" min="0" placeholder="Uses model cost if blank"></div></div><button class="good">Add Phone to Stock</button></form></div>
+<div class="panel"><h2>Stock Register</h2><input id="stockSearch" placeholder="Search brand, model or IMEI..." style="max-width:420px;margin-bottom:10px"><div class="tablewrap"><table><thead><tr><th>Brand / Model</th><th>IMEI 1</th><th>IMEI 2</th><th>Details</th><th>Cost</th><th>Status</th><th>Action</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
+<div class="panel"><h2>Model List</h2><div class="tablewrap"><table><thead><tr><th>Brand</th><th>Model</th><th>Available</th><th>Cost</th><th>Sale Price</th><th>Action</th></tr></thead><tbody id="modelRows"></tbody></table></div></div>
+</section>
+<section id="purchase" class="page hidden">
+<div class="panel"><h2>Purchase Entry</h2><div class="notice">Record supplier, invoice number and payment. Add IMEI records separately in Inventory / IMEI.</div><form id="purchaseForm"><div class="grid">
+<div class="field"><label>Supplier</label><select id="purchaseParty"></select></div><div class="field"><label>Supplier Invoice / Ref</label><input id="purchaseRef"></div><div class="field"><label>Purchase Description *</label><input id="purchaseDesc" required placeholder="e.g. 3 Samsung A15"></div><div class="field"><label>Quantity *</label><input id="purchaseQty" type="number" min="1" value="1" required></div><div class="field"><label>Total Amount (Rs) *</label><input id="purchaseAmount" type="number" min="0" required></div><div class="field"><label>Paid Now (Rs)</label><input id="purchasePaid" type="number" min="0" value="0"></div></div><button class="primary">Save Purchase</button></form></div>
+</section>
+<section id="sale" class="page hidden">
+<div class="panel"><h2>New Sale / Invoice</h2><form id="saleForm"><div class="grid">
+<div class="field"><label>Customer</label><select id="saleParty"></select></div><div class="field"><label>Invoice Number</label><input id="saleRef" readonly></div><div class="field"><label>Find Phone by IMEI / Barcode</label><div class="row"><input id="saleBarcodeSearch" placeholder="Scan or type IMEI"><button type="button" id="scanSaleBtn">📷 Scan</button></div></div><div class="field"><label>Select Phone (IMEI) *</label><select id="salePhone" required></select></div><div class="field"><label>Sale Price (Rs) *</label><input id="saleAmount" type="number" min="0" required></div><div class="field"><label>Paid Now (Rs)</label><input id="salePaid" type="number" min="0" value="0"></div><div class="field"><label>Warranty / Note</label><input id="saleNote" placeholder="e.g. 7 days checking warranty"></div></div><button class="good">Save Sale & Create Invoice</button></form></div>
+<div class="panel"><h2>Invoice Preview / Print</h2><div id="invoicePreview" class="muted">Save a sale to generate an invoice preview.</div><div class="actions no-print"><button class="primary" id="printInvoice" disabled>Print Invoice</button></div></div>
+</section>
+<section id="parties" class="page hidden">
+<div class="panel"><h2>Add Customer / Supplier</h2><form id="partyForm"><div class="grid"><div class="field"><label>Party Type</label><select id="partyType"><option>Customer</option><option>Supplier</option><option>Both</option></select></div><div class="field"><label>Name *</label><input id="partyName" required></div><div class="field"><label>Phone</label><input id="partyPhone"></div><div class="field"><label>Address</label><input id="partyAddress"></div></div><button class="primary">Save Party</button></form></div>
+<div class="panel"><h2>Party Directory & Balance</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>Customer Due</th><th>Supplier Due</th><th>Action</th></tr></thead><tbody id="partyRows"></tbody></table></div></div>
+<div class="panel"><h2>Receive Customer Payment / Pay Supplier</h2><form id="settleForm"><div class="grid"><div class="field"><label>Party</label><select id="settleParty" required></select></div><div class="field"><label>Transaction</label><select id="settleType"><option value="receive">Receive from customer</option><option value="pay">Pay supplier</option></select></div><div class="field"><label>Amount (Rs)</label><input id="settleAmount" type="number" min="1" required></div><div class="field"><label>Note</label><input id="settleNote"></div></div><button class="good">Save Payment</button></form></div>
+</section>
+<section id="cashbook" class="page hidden">
+<div class="panel"><h2>Cash In / Cash Out</h2><form id="cashForm"><div class="grid"><div class="field"><label>Type</label><select id="cashType"><option value="in">Cash In</option><option value="out">Cash Out / Expense</option></select></div><div class="field"><label>Category</label><input id="cashCategory" required placeholder="Rent, bills, other income"></div><div class="field"><label>Amount (Rs)</label><input id="cashAmount" type="number" min="1" required></div><div class="field"><label>Note</label><input id="cashNote"></div></div><button class="primary">Save Cash Entry</button></form></div>
+<div class="panel"><h2>Cashbook Entries</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th>Amount</th></tr></thead><tbody id="cashRows"></tbody></table></div></div>
+</section>
+<section id="reports" class="page hidden">
+<div class="cards"><div class="metric"><span>Purchase Total</span><strong id="repPurchase">Rs 0</strong></div><div class="metric"><span>Sales Total</span><strong id="repSales">Rs 0</strong></div><div class="metric"><span>Estimated Gross Profit</span><strong id="repProfit">Rs 0</strong></div><div class="metric"><span>Cash In Hand</span><strong id="repCash">Rs 0</strong></div></div>
+<div class="panel"><h2>Transactions</h2><div class="actions no-print"><button id="csvBtn">Export Transactions CSV</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Ref</th><th>Details</th><th>Qty</th><th>Amount</th><th>Paid</th><th>Due</th></tr></thead><tbody id="transactionRows"></tbody></table></div></div>
+</section>
+<section id="settings" class="page hidden">
+<div class="panel"><h2>Shop Settings</h2><form id="settingsForm"><div class="grid"><div class="field"><label>Shop Name</label><input id="shopName"></div><div class="field"><label>Phone Number</label><input id="shopPhone"></div><div class="field"><label>Address</label><input id="shopAddress"></div><div class="field"><label>Currency</label><input id="currency" value="Rs"></div></div><button class="primary">Save Settings</button></form></div>
+<div class="panel"><h2>Owner / Staff Access</h2><p class="muted">Owner Shop ID: <b id="ownerShopId">Current account</b></p><p class="muted">Staff Join Code: <b id="ownerJoinCode">Available in Firebase shop settings</b></p><p class="muted">Owner ye dono values trusted staff ko de. Staff login page par in values se registration karega.</p></div>
+<div class="panel"><h2>Data & Safety</h2><p class="muted">This standalone version saves information in this browser on this device. Use Backup regularly. For multiple computers, staff logins, secure permissions and central database sync, a hosted database/server is required.</p><button class="danger" id="clearAll">Delete All Local Data</button></div>
+</section>
+<section id="invoicePrint" class="hidden"></section>
+<div id="cameraScanner" class="hidden" style="position:fixed;inset:0;background:#071421ed;z-index:9999;padding:18px;overflow:auto">
+ <div style="max-width:620px;margin:5vh auto;background:white;border-radius:12px;padding:16px">
+  <div class="row"><h2 style="margin:0">Camera Barcode Scanner</h2><button type="button" id="closeScanner" class="danger" style="flex:0 0 auto">Close ✕</button></div>
+  <p id="scannerMessage" class="muted">Camera start ho raha hai...</p>
+  <div id="scannerViewport" style="position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:9px;overflow:hidden">
+   <video id="scannerVideo" autoplay muted playsinline style="display:block;width:100%;height:100%;object-fit:contain"></video>
+   <div aria-hidden="true" style="position:absolute;left:7%;top:33%;width:86%;height:34%;border:2px solid #21c77a;border-radius:8px;box-shadow:0 0 0 999px #0005;pointer-events:none"></div>
+   <div aria-hidden="true" style="position:absolute;left:7%;top:33%;width:86%;height:34%;border:1px dashed #fff;pointer-events:none"></div>
+  </div>
+  <canvas id="scannerCanvas" hidden></canvas>
+  <p class="muted">Barcode ko green frame ke andar seedha rakhein. Behtar roshni mein camera se thora fasla rakh kar scan karein. Scan hone par IMEI 1 automatically fill ho jayega.</p>
+ </div>
+</div>
+<footer>DAR MOBILES PRO • Firebase Cloud Edition • Back up your data regularly</footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBxn6Hp7ZzA5OQn7syAUnhaOXRnYTsjrSI",authDomain:"dar-mobiles.firebaseapp.com",projectId:"dar-mobiles",storageBucket:"dar-mobiles.firebasestorage.app",messagingSenderId:"103083789781",appId:"1:103083789781:web:39b7e09b3a249206d2015c",measurementId:"G-FPY7WMT1MC"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
+await setPersistence(auth,browserLocalPersistence);
+let currentShopId=null,unsubscribeData=null,saveTimer=null,localReady=false;
+const el=id=>document.getElementById(id),msg=(s,kind='')=>{const n=el('authMessage');if(n){n.textContent=s;n.className='auth-message '+kind;}};
+function status(s,off=false){const n=el('cloudStatus');if(n){n.textContent='● '+s;n.classList.toggle('offline',off)}}
+function showGate(show){el('authGate')?.classList.toggle('hidden',!show);document.querySelector('header').classList.toggle('hidden',show);document.querySelector('main').classList.toggle('hidden',show)}
+function friendly(e){const c=e?.code||'';return ({'auth/email-already-in-use':'This email is already registered. Sign in instead.','auth/invalid-email':'Email address is not valid.','auth/weak-password':'Password kam az kam 6 characters ka hona chahiye.','auth/invalid-credential':'Email ya password ghalat hai.','auth/user-not-found':'Account nahi mila. Pehle register karein.','auth/wrong-password':'Password ghalat hai.','permission-denied':'Firestore permission denied. Neeche diye gaye Firebase Rules publish karein.','unavailable':'Internet connection ya Firebase service unavailable.'})[c]||e?.message||'Unexpected Firebase error.'}
+async function ownerRegister(){const name=el('authName').value.trim(),email=el('authEmail').value.trim(),password=el('authPassword').value;if(!name||!email||password.length<6){msg('Name, valid email aur kam az kam 6-character password enter karein.','error');return}try{msg('Owner account ban raha hai…');const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});const shopId=cred.user.uid,joinCode=crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();await setDoc(doc(fs,'shops',shopId),{ownerUid:shopId,shopName:'DAR MOBILES',joinCode,createdAt:serverTimestamp()});await setDoc(doc(fs,'users',cred.user.uid),{shopId,role:'owner',name,email});localStorage.setItem('darMobilesShopId',shopId);localStorage.setItem('darMobilesRole','owner');el('ownerShopId').textContent=shopId;el('ownerJoinCode').textContent=joinCode;msg('Owner account ready. Cloud inventory load ho raha hai…','success');await resolveShop(cred.user);showGate(false);if(window.render)window.render();watchCloud();}catch(e){msg(friendly(e),'error')}}
+async function staffRegister(){const name=el('authName').value.trim(),email=el('authEmail').value.trim(),password=el('authPassword').value,shopId=el('authShopId').value.trim(),joinCode=el('authJoinCode').value.trim().toUpperCase();if(!name||!email||password.length<6||!shopId||!joinCode){msg('Staff ke liye name, email, password, Owner Shop ID aur Join Code zaroori hain.','error');return}try{msg('Staff account create/join ho raha hai…');let user=auth.currentUser;if(!user){const cred=await createUserWithEmailAndPassword(auth,email,password);user=cred.user;await updateProfile(user,{displayName:name})}if(user.email!==email)throw new Error('Is device par doosra account signed in hai. Pehle Logout karein.');await setDoc(doc(fs,'shops',shopId,'members',user.uid),{role:'staff',name,email,shopId,joinCode});await setDoc(doc(fs,'users',user.uid),{shopId,role:'staff',name,email});localStorage.setItem('darMobilesShopId',shopId);localStorage.setItem('darMobilesRole','staff');msg('Staff account join ho gaya. Cloud data load ho raha hai…','success');await resolveShop(user);showGate(false);if(window.render)window.render();watchCloud();}catch(e){msg(friendly(e)+' Agar account abhi create hua hai to Join Code durust karke dobara Register as Staff dabayein.','error')}}
+async function login(){const email=el('authEmail').value.trim(),password=el('authPassword').value;if(!email||!password){msg('Email aur password enter karein.','error');return}try{msg('Signing in…');await signInWithEmailAndPassword(auth,email,password)}catch(e){msg(friendly(e),'error')}}
+async function resolveShop(user){const profile=await getDoc(doc(fs,'users',user.uid));if(!profile.exists())throw new Error('User profile nahi mila. Agar staff account abhi banaya hai to Owner Shop ID aur Join Code bhar kar Register as Staff dobara dabayein.');const p=profile.data(),shopId=p.shopId;if(!shopId)throw new Error('Shop ID missing hai.');if(p.role==='staff'){const member=await getDoc(doc(fs,'shops',shopId,'members',user.uid));if(!member.exists())throw new Error('Staff access owner ne revoke kar diya hai ya membership missing hai.')}else{const shop=await getDoc(doc(fs,'shops',shopId));if(shop.exists()){el('ownerShopId').textContent=shopId;el('ownerJoinCode').textContent=shop.data().joinCode||'Not set';}}currentShopId=shopId;localStorage.setItem('darMobilesShopId',shopId);localStorage.setItem('darMobilesRole',p.role||'staff');el('userBadge').textContent=(user.displayName||p.name||user.email)+' • '+(p.role||'staff').toUpperCase();}
+function watchCloud(){if(unsubscribeData)unsubscribeData();const ref=doc(fs,'shops',currentShopId,'data','inventory');unsubscribeData=onSnapshot(ref,snap=>{if(snap.exists()){const cloud=snap.data().payload;if(cloud&&window.applyCloudData)window.applyCloudData(cloud)}else if(window.getLocalInventory){setDoc(ref,{payload:window.getLocalInventory(),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid}).catch(e=>status('Sync error',true))}status('Cloud synced');},e=>status(friendly(e),true));}
+function queueSave(data){if(!currentShopId||!auth.currentUser)return;clearTimeout(saveTimer);const payload=JSON.parse(JSON.stringify(data));saveTimer=setTimeout(()=>setDoc(doc(fs,'shops',currentShopId,'data','inventory'),{payload,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true}).then(()=>status('Cloud synced')).catch(e=>status(friendly(e),true)),450)}
+window.DarCloud={queueSave,logout:()=>signOut(auth),getShopId:()=>currentShopId};
+el('loginBtn').onclick=login;el('ownerRegisterBtn').onclick=ownerRegister;el('staffRegisterBtn').onclick=staffRegister;el('logoutBtn').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{if(!user){if(unsubscribeData)unsubscribeData();currentShopId=null;showGate(true);status('Signed out',true);return}try{status('Checking account…');await resolveShop(user);showGate(false);if(window.render)window.render();watchCloud();}catch(e){status(friendly(e),true);showGate(true);msg(friendly(e),'error')}});
+</script>
+
+<script>
+const KEY='darMobilesAdvancedV1';
+const blank={models:[],phones:[],parties:[],tx:[],cash:[],settings:{shopName:'Dar Mobiles',shopPhone:'',shopAddress:'',currency:'Rs'},seq:1};
+let db;try{db={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){db=structuredClone(blank)}
+
+// Preloaded sample records for a ready-to-show demo. They are added only on a fresh, empty installation.
+if (!db.models.length && !db.phones.length && !db.tx.length && !db.parties.length) {
+  db.models = [
+    {id:'demo-m1',brand:'Apple',name:'iPhone 13 128GB',cost:145000,price:158000,min:1},
+    {id:'demo-m2',brand:'Samsung',name:'Galaxy A15 8/256GB',cost:52000,price:58900,min:2},
+    {id:'demo-m3',brand:'Infinix',name:'Hot 40 Pro 8/256GB',cost:38500,price:42900,min:2},
+    {id:'demo-m4',brand:'Xiaomi',name:'Redmi Note 13 8/128GB',cost:49500,price:54900,min:1},
+    {id:'demo-m5',brand:'Oppo',name:'A58 6/128GB',cost:44500,price:49900,min:2},
+    {id:'demo-m6',brand:'Tecno',name:'Spark 20 8/256GB',cost:31500,price:35900,min:2}
+  ];
+  db.phones = [
+    {id:'demo-p1',modelId:'demo-m1',imei:'DEMO-IMEI-000001',imei2:'DEMO-IMEI-000002',info:'Blue / New',cost:145000,status:'In Stock'},
+    {id:'demo-p2',modelId:'demo-m1',imei:'DEMO-IMEI-000003',imei2:'',info:'Midnight / New',cost:145000,status:'Sold'},
+    {id:'demo-p3',modelId:'demo-m2',imei:'DEMO-IMEI-000004',imei2:'DEMO-IMEI-000005',info:'Black / New',cost:52000,status:'In Stock'},
+    {id:'demo-p4',modelId:'demo-m2',imei:'DEMO-IMEI-000006',imei2:'',info:'Blue / New',cost:52000,status:'In Stock'},
+    {id:'demo-p5',modelId:'demo-m3',imei:'DEMO-IMEI-000007',imei2:'',info:'Palm Blue / New',cost:38500,status:'Sold'},
+    {id:'demo-p6',modelId:'demo-m4',imei:'DEMO-IMEI-000008',imei2:'',info:'Ocean Teal / New',cost:49500,status:'In Stock'},
+    {id:'demo-p7',modelId:'demo-m5',imei:'DEMO-IMEI-000009',imei2:'',info:'Glowing Black / New',cost:44500,status:'In Stock'},
+    {id:'demo-p8',modelId:'demo-m6',imei:'DEMO-IMEI-000010',imei2:'',info:'Gravity Black / New',cost:31500,status:'In Stock'}
+  ];
+  db.parties = [
+    {id:'demo-c1',type:'Customer',name:'Ali Raza (Demo)',phone:'0300-0000001',address:'Lalamusa'},
+    {id:'demo-c2',type:'Customer',name:'Usman Ahmed (Demo)',phone:'0300-0000002',address:'Kharian'},
+    {id:'demo-s1',type:'Supplier',name:'City Mobile Traders (Demo)',phone:'0300-0000003',address:'Gujrat'},
+    {id:'demo-s2',type:'Both',name:'Galaxy Distributors (Demo)',phone:'0300-0000004',address:'Lahore'},
+    {id:'demo-c3',type:'Customer',name:'Hassan Iqbal (Demo)',phone:'0300-0000005',address:'Dinga'}
+  ];
+  db.tx = [
+    {id:'demo-t1',date:'13 Dec 2026, 09:15 AM',kind:'purchase',ref:'PUR-DEMO-001',desc:'Initial stock — iPhone & Samsung',qty:3,total:342000,paid:300000,partyId:'demo-s1'},
+    {id:'demo-t2',date:'13 Dec 2026, 09:40 AM',kind:'purchase',ref:'PUR-DEMO-002',desc:'Infinix, Xiaomi & Oppo stock',qty:3,total:132500,paid:100000,partyId:'demo-s2'},
+    {id:'demo-t3',date:'13 Dec 2026, 10:10 AM',kind:'sale',ref:'INV-00001',desc:'Apple iPhone 13 128GB IMEI DEMO-IMEI-000003',qty:1,total:158000,paid:100000,cost:145000,partyId:'demo-c1',phoneId:'demo-p2',note:'7 days checking warranty'},
+    {id:'demo-t4',date:'13 Dec 2026, 10:35 AM',kind:'sale',ref:'INV-00002',desc:'Infinix Hot 40 Pro 8/256GB IMEI DEMO-IMEI-000007',qty:1,total:42900,paid:42900,cost:38500,partyId:'demo-c2',phoneId:'demo-p5',note:'Paid in full'},
+    {id:'demo-t5',date:'13 Dec 2026, 11:00 AM',kind:'receive',ref:'PAY-DEMO-001',desc:'Received from Ali Raza (Demo) — partial payment',amount:20000,partyId:'demo-c1'},
+    {id:'demo-t6',date:'13 Dec 2026, 11:20 AM',kind:'pay',ref:'PAY-DEMO-002',desc:'Paid to City Mobile Traders (Demo)',amount:25000,partyId:'demo-s1'}
+  ];
+  db.cash = [
+    {id:'demo-cash1',date:'13 Dec 2026, 08:45 AM',type:'in',category:'Opening Cash',amount:250000,note:'Demo opening balance'},
+    {id:'demo-cash2',date:'13 Dec 2026, 12:00 PM',type:'out',category:'Shop Expense',amount:3500,note:'Demo electricity and refreshments'}
+  ];
+  db.settings = {shopName:'Dar Mobiles (DEMO)',shopPhone:'0300-0000000',shopAddress:'Main Market, Lalamusa — Demo Data',currency:'Rs'};
+  db.seq = 3;
+  localStorage.setItem(KEY, JSON.stringify(db));
+}
+
+const $=id=>document.getElementById(id), money=n=>(db.settings.currency||'Rs')+' '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render();window.DarCloud?.queueSave(db)};
+window.getLocalInventory=()=>db;
+window.applyCloudData=data=>{if(!data||typeof data!=='object')return;db={...blank,...data};localStorage.setItem(KEY,JSON.stringify(db));render()};
+const model=id=>db.models.find(x=>x.id===id), party=id=>db.parties.find(x=>x.id===id);
+const stamp=()=>new Date().toLocaleString();
+function page(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(s=>s.classList.toggle('hidden',s.id!==name));render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>page(b.dataset.page));
+function balance(p){let due=0,supplier=0;db.tx.forEach(t=>{if(t.partyId===p.id){if(t.kind==='sale')due+=t.total-t.paid;if(t.kind==='purchase')supplier+=t.total-t.paid;if(t.kind==='receive')due-=t.amount;if(t.kind==='pay')supplier-=t.amount}});return {due:Math.max(0,due),supplier:Math.max(0,supplier)}}
+function cashBalance(){let x=0;db.tx.forEach(t=>{if(t.kind==='sale'||t.kind==='receive')x+=t.paid||t.amount||0;if(t.kind==='purchase'||t.kind==='pay')x-=t.paid||t.amount||0});db.cash.forEach(c=>x+=c.type==='in'?c.amount:-c.amount);return x}
+function render(){
+ const available=db.phones.filter(p=>p.status==='In Stock'), sales=db.tx.filter(t=>t.kind==='sale').reduce((a,t)=>a+t.total,0), buys=db.tx.filter(t=>t.kind==='purchase').reduce((a,t)=>a+t.total,0);
+ $('dModels').textContent=db.models.length;$('dUnits').textContent=available.length;$('dStock').textContent=money(available.reduce((a,p)=>a+p.cost,0));$('dSales').textContent=money(sales);
+ $('dDue').textContent=money(db.parties.reduce((a,p)=>a+balance(p).due,0));$('dCash').textContent=money(cashBalance());
+ const alerts=db.models.map(m=>({m,n:available.filter(p=>p.modelId===m.id).length})).filter(x=>x.n<=x.m.min);
+ $('alerts').innerHTML=alerts.length?alerts.map(x=>`<p>${esc(x.m.brand)} ${esc(x.m.name)}: <b>${x.n} available</b> <span class="pill low">Low stock</span></p>`).join(''):'No low-stock alerts.';
+ $('recent').innerHTML=[...db.tx].reverse().slice(0,8).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.kind)}</td><td>${esc(t.ref||'—')}</td><td>${esc(t.desc||'')}</td><td>${money(t.total??t.amount??0)}</td></tr>`).join('')||'<tr><td colspan="5">No activity yet.</td></tr>';
+ $('modelRows').innerHTML=db.models.map(m=>`<tr><td>${esc(m.brand)}</td><td>${esc(m.name)}</td><td>${available.filter(p=>p.modelId===m.id).length}</td><td>${money(m.cost)}</td><td>${money(m.price)}</td><td><button onclick="editModel('${m.id}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="6">No models.</td></tr>';
+ const search=($('stockSearch')?.value||'').toLowerCase();
+ $('stockRows').innerHTML=db.phones.filter(p=>{let m=model(p.modelId);return ((m?.brand||'')+' '+(m?.name||'')+' '+p.imei+' '+p.imei2).toLowerCase().includes(search)}).map(p=>{let m=model(p.modelId);return `<tr><td>${esc(m?.brand)} ${esc(m?.name)}</td><td>${esc(p.imei)}</td><td>${esc(p.imei2)}</td><td>${esc(p.info)}</td><td>${money(p.cost)}</td><td><span class="pill ${p.status==='Sold'?'bad':''}">${p.status}</span></td><td>${p.status==='In Stock'?`<button class="danger" onclick="removePhone('${p.id}')">Remove</button>`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7">No phones registered.</td></tr>';
+ const modelOpts='<option value="">Select model</option>'+db.models.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)}</option>`).join('');
+ $('imeiModel').innerHTML=modelOpts;
+ const partyOpts='<option value="">Walk-in / Select party</option>'+db.parties.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.type})</option>`).join('');
+ $('purchaseParty').innerHTML=partyOpts;$('saleParty').innerHTML=partyOpts;$('settleParty').innerHTML=partyOpts;
+ const phoneOpts='<option value="">Select available IMEI</option>'+available.map(p=>{let m=model(p.modelId);return `<option value="${p.id}">${esc(m?.brand)} ${esc(m?.name)} — ${esc(p.imei)}</option>`}).join('');
+ $('salePhone').innerHTML=phoneOpts;
+ $('partyRows').innerHTML=db.parties.map(p=>{let b=balance(p);return `<tr><td>${esc(p.name)}</td><td>${esc(p.type)}</td><td>${esc(p.phone)}</td><td>${money(b.due)}</td><td>${money(b.supplier)}</td><td><button class="danger" onclick="deleteParty('${p.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="6">No parties yet.</td></tr>';
+ $('cashRows').innerHTML=[...db.cash].reverse().map(c=>`<tr><td>${esc(c.date)}</td><td>${c.type==='in'?'Cash In':'Cash Out'}</td><td>${esc(c.category)}</td><td>${esc(c.note)}</td><td>${money(c.amount)}</td></tr>`).join('')||'<tr><td colspan="5">No cash entries.</td></tr>';
+ const profit=db.tx.filter(t=>t.kind==='sale').reduce((a,t)=>a+(t.total-t.cost),0);
+ $('repPurchase').textContent=money(buys);$('repSales').textContent=money(sales);$('repProfit').textContent=money(profit);$('repCash').textContent=money(cashBalance());
+ $('transactionRows').innerHTML=[...db.tx].reverse().map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.kind)}</td><td>${esc(t.ref)}</td><td>${esc(t.desc)}</td><td>${t.qty??'—'}</td><td>${money(t.total??t.amount)}</td><td>${money(t.paid??t.amount??0)}</td><td>${money(Math.max(0,(t.total||0)-(t.paid||0)))}</td></tr>`).join('')||'<tr><td colspan="8">No transactions.</td></tr>';
+ $('shopName').value=db.settings.shopName||'';$('shopPhone').value=db.settings.shopPhone||'';$('shopAddress').value=db.settings.shopAddress||'';$('currency').value=db.settings.currency||'Rs';
+}
+window.editModel=id=>{let m=model(id);$('modelId').value=id;$('brand').value=m.brand;$('model').value=m.name;$('cost').value=m.cost;$('price').value=m.price;$('minStock').value=m.min;page('inventory')};
+window.removePhone=id=>{if(confirm('Remove this phone from stock register?')){db.phones=db.phones.filter(p=>p.id!==id);save()}};
+window.deleteParty=id=>{if(db.tx.some(t=>t.partyId===id)){alert('Party has transaction history and cannot be deleted.');return}if(confirm('Delete party?')){db.parties=db.parties.filter(p=>p.id!==id);save()}};
+$('modelForm').onsubmit=e=>{e.preventDefault();let id=$('modelId').value,m={id:id||crypto.randomUUID(),brand:$('brand').value.trim(),name:$('model').value.trim(),cost:+$('cost').value,price:+$('price').value,min:+$('minStock').value};if(id)db.models=db.models.map(x=>x.id===id?m:x);else db.models.push(m);e.target.reset();$('modelId').value='';$('minStock').value=2;save()};
+$('resetModel').onclick=()=>{$('modelForm').reset();$('modelId').value='';$('minStock').value=2};
+$('imeiForm').onsubmit=e=>{e.preventDefault();let imei=$('imei').value.trim();if(db.phones.some(p=>p.imei.toLowerCase()===imei.toLowerCase()||($('imei2').value.trim()&&p.imei2.toLowerCase()===$('imei2').value.trim().toLowerCase()))){alert('This IMEI is already registered.');return}let m=model($('imeiModel').value);if(!m)return;db.phones.push({id:crypto.randomUUID(),modelId:m.id,imei,imei2:$('imei2').value.trim(),info:$('phoneInfo').value.trim(),cost:+$('phoneCost').value||m.cost,status:'In Stock'});e.target.reset();save();alert('Phone added to stock.')};
+$('stockSearch').oninput=render;
+
+// Camera-based barcode scanning: center-crop + contrast enhancement for IMEI labels.
+let scanStream=null, scanFrame=null, scanTarget=null, scanBusy=false, scanReader=null, scanLastDecode=0;
+
+async function stopCameraScanner(){
+  if(scanFrame) cancelAnimationFrame(scanFrame);
+  scanFrame=null;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  const video=$('scannerVideo');
+  if(video){video.pause();video.srcObject=null;}
+  $('cameraScanner').classList.add('hidden');
+  scanBusy=false;
+  scanReader=null;
+}
+
+function enhanceBarcodeFrame(video,canvas){
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh)return false;
+
+  // Crop the middle band, matching the green guide displayed on the camera.
+  const sx=Math.round(vw*0.07), sy=Math.round(vh*0.33);
+  const sw=Math.max(1,Math.round(vw*0.86)), sh=Math.max(1,Math.round(vh*0.34));
+  const outW=1600, outH=Math.max(1,Math.round(outW*sh/sw));
+  canvas.width=outW; canvas.height=outH;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,sx,sy,sw,sh,0,0,outW,outH);
+
+  // Convert to grayscale and increase contrast to make barcode bars clearer.
+  const frame=ctx.getImageData(0,0,outW,outH), px=frame.data;
+  const contrast=1.65, intercept=128*(1-contrast);
+  for(let i=0;i<px.length;i+=4){
+    const gray=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    const value=Math.max(0,Math.min(255,gray*contrast+intercept));
+    px[i]=px[i+1]=px[i+2]=value;
+  }
+  ctx.putImageData(frame,0,0);
+  return true;
+}
+
+async function startCameraScanner(targetId){
+  scanTarget=targetId;
+  scanBusy=false;
+  scanLastDecode=0;
+  if(!navigator.mediaDevices?.getUserMedia){
+    alert('Camera access available nahi. Website HTTPS par open karein.');
+    return;
+  }
+
+  try{
+    $('cameraScanner').classList.remove('hidden');
+    $('scannerMessage').textContent='High-quality camera scanner load ho raha hai...';
+
+    const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
+    const {BarcodeFormat, DecodeHintType}=await import('https://esm.sh/@zxing/library@0.21.3');
+    const hints=new Map();
+    hints.set(DecodeHintType.POSSIBLE_FORMATS,[
+      BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
+      BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A,
+      BarcodeFormat.UPC_E, BarcodeFormat.CODABAR
+    ]);
+    hints.set(DecodeHintType.TRY_HARDER,true);
+    scanReader=new BrowserMultiFormatReader(hints,250);
+
+    scanStream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{
+        facingMode:{ideal:'environment'},
+        width:{ideal:1920},
+        height:{ideal:1080},
+        frameRate:{ideal:30,max:30}
+      }
+    });
+    const video=$('scannerVideo');
+    video.srcObject=scanStream;
+    await video.play();
+    // Match the preview box to the actual camera ratio so the crop guide aligns exactly.
+    $('scannerViewport').style.aspectRatio=video.videoWidth+' / '+video.videoHeight;
+    $('scannerMessage').textContent='Barcode ko green frame ke andar rakhein...';
+
+    const canvas=$('scannerCanvas');
+    const scanLoop=async now=>{
+      if(!scanStream||scanBusy)return;
+      scanFrame=requestAnimationFrame(scanLoop);
+      if(now-scanLastDecode<160||video.readyState<2)return;
+      scanLastDecode=now;
+      try{
+        if(!enhanceBarcodeFrame(video,canvas))return;
+        const result=scanReader.decodeFromCanvas(canvas);
+        if(result){
+          const value=String(result.getText()||'').replace(/\\D/g,'');
+          if(value.length>=14&&value.length<=16){
+            scanBusy=true;
+            const target=$(scanTarget);
+            if(target){
+              target.value=value;
+              target.dispatchEvent(new Event('input',{bubbles:true}));
+            }
+            if(scanTarget==='saleBarcodeSearch')findSalePhone(value);
+            await stopCameraScanner();
+          }else{
+            $('scannerMessage').textContent='Barcode read hua, lekin 14–16 digit IMEI nahi. IMEI 1 ka barcode scan karein.';
+          }
+        }
+      }catch(err){
+        // NotFoundException is normal while the camera is searching for a barcode.
+      }
+    };
+    scanFrame=requestAnimationFrame(scanLoop);
+  }catch(err){
+    console.error('Barcode scanner error:',err);
+    await stopCameraScanner();
+    alert('Scanner start nahi hua. Chrome camera permission, HTTPS aur internet connection check karein.');
+  }
+}
+
+function findSalePhone(value){
+  const q=String(value||'').trim().toLowerCase();
+  if(!q)return;
+  const found=db.phones.find(p=>p.status==='In Stock'&&(p.imei.toLowerCase()===q||(p.imei2||'').toLowerCase()===q));
+  if(found){
+    $('salePhone').value=found.id;
+    $('salePhone').dispatchEvent(new Event('change'));
+  }else{
+    alert('Matching available phone nahi mila. Barcode IMEI ka hona chahiye; model EAN barcode ka nahi.');
+  }
+}
+$('scanImeiBtn').onclick=()=>startCameraScanner('imei');
+$('scanSaleBtn').onclick=()=>startCameraScanner('saleBarcodeSearch');
+$('closeScanner').onclick=stopCameraScanner;
+$('saleBarcodeSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findSalePhone(e.target.value)}});
+
+$('purchaseForm').onsubmit=e=>{e.preventDefault();let total=+$('purchaseAmount').value,paid=+$('purchasePaid').value;if(paid>total){alert('Paid amount cannot exceed total.');return}let p=party($('purchaseParty').value);db.tx.push({id:crypto.randomUUID(),date:stamp(),kind:'purchase',ref:$('purchaseRef').value||'PUR-'+db.seq++,desc:$('purchaseDesc').value,qty:+$('purchaseQty').value,total,paid,partyId:p?.id||null});e.target.reset();save();alert('Purchase recorded. Add individual IMEIs in Inventory / IMEI.')};
+$('salePhone').onchange=()=>{let p=db.phones.find(x=>x.id===$('salePhone').value),m=p&&model(p.modelId);if(m)$('saleAmount').value=m.price};
+$('saleForm').onsubmit=e=>{e.preventDefault();let ph=db.phones.find(x=>x.id===$('salePhone').value);if(!ph||ph.status!=='In Stock'){alert('Select an available phone.');return}let total=+$('saleAmount').value,paid=+$('salePaid').value;if(paid>total){alert('Paid amount cannot exceed sale amount.');return}let m=model(ph.modelId),pt=party($('saleParty').value),ref='INV-'+String(db.seq++).padStart(5,'0');ph.status='Sold';let t={id:crypto.randomUUID(),date:stamp(),kind:'sale',ref,desc:(m?.brand||'')+' '+(m?.name||'')+' IMEI '+ph.imei,qty:1,total,paid,cost:ph.cost,partyId:pt?.id||null,phoneId:ph.id,note:$('saleNote').value};db.tx.push(t);let shop=db.settings;$('invoicePreview').innerHTML=`<div id="invoiceContent" style="border:1px solid #ccd6e0;padding:22px;max-width:700px"><h2>${esc(shop.shopName)}</h2><p>${esc(shop.shopAddress)} ${esc(shop.shopPhone)}</p><hr><h2>Sales Invoice ${esc(ref)}</h2><p>Date: ${esc(t.date)}<br>Customer: ${esc(pt?.name||'Walk-in Customer')}</p><p>${esc(t.desc)}<br>IMEI: ${esc(ph.imei)}<br>IMEI 2: ${esc(ph.imei2)}<br>Note: ${esc(t.note)}</p><hr><p>Sale Total: <b>${money(total)}</b><br>Paid: ${money(paid)}<br>Balance Due: <b>${money(total-paid)}</b></p><p>Thank you for shopping with us.</p></div>`;$('printInvoice').disabled=false;e.target.reset();save();page('sale');alert('Sale saved. Invoice is ready to print.')};
+$('printInvoice').onclick=()=>{let content=$('invoicePreview').innerHTML,w=window.open('','_blank');if(!w){alert('Allow pop-ups to print invoice.');return}w.document.write('<html><head><title>Invoice</title><style>body{font:14px Arial;padding:25px}h2{margin-top:0}</style></head><body>'+content+'</body></html>');w.document.close();w.print()};
+$('partyForm').onsubmit=e=>{e.preventDefault();db.parties.push({id:crypto.randomUUID(),type:$('partyType').value,name:$('partyName').value.trim(),phone:$('partyPhone').value.trim(),address:$('partyAddress').value.trim()});e.target.reset();save()};
+$('settleForm').onsubmit=e=>{e.preventDefault();let p=party($('settleParty').value),amount=+$('settleAmount').value;if(!p)return;let kind=$('settleType').value;db.tx.push({id:crypto.randomUUID(),date:stamp(),kind:kind==='receive'?'receive':'pay',ref:'PAY-'+db.seq++,desc:(kind==='receive'?'Received from ':'Paid to ')+p.name+' '+$('settleNote').value,amount,partyId:p.id});db.cash.push({id:crypto.randomUUID(),date:stamp(),type:kind==='receive'?'in':'out',category:kind==='receive'?'Customer payment':'Supplier payment',amount,note:p.name});e.target.reset();save()};
+$('cashForm').onsubmit=e=>{e.preventDefault();db.cash.push({id:crypto.randomUUID(),date:stamp(),type:$('cashType').value,category:$('cashCategory').value,note:$('cashNote').value,amount:+$('cashAmount').value});e.target.reset();save()};
+$('settingsForm').onsubmit=e=>{e.preventDefault();db.settings={shopName:$('shopName').value,shopPhone:$('shopPhone').value,shopAddress:$('shopAddress').value,currency:$('currency').value};save();alert('Shop settings saved.')};
+$('backupBtn').onclick=()=>download(JSON.stringify(db,null,2),'dar-mobiles-backup.json','application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.models||!x.phones||!x.tx)throw Error();if(confirm('Replace current data with this backup?')){db={...blank,...x};save();alert('Backup restored.')}}catch(err){alert('Invalid backup file.')}e.target.value=''};
+function download(content,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('csvBtn').onclick=()=>{let rows=[['Date','Type','Reference','Details','Qty','Total','Paid','Due'],...db.tx.map(t=>[t.date,t.kind,t.ref,t.desc,t.qty??'',t.total??t.amount,t.paid??t.amount??0,Math.max(0,(t.total||0)-(t.paid||0))])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(csv,'dar-mobiles-transactions.csv','text/csv')};
+$('clearAll').onclick=()=>{if(confirm('This permanently deletes all data saved in this browser. Download a backup first. Continue?')){localStorage.removeItem(KEY);db=structuredClone(blank);location.reload()}};
+render();
+</script></body></html>

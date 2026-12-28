@@ -125,8 +125,13 @@ footer{color:#748ba8}.cloud-status{font-size:12px;color:#9ee8c8;padding:7px 10px
  <div style="max-width:620px;margin:5vh auto;background:white;border-radius:12px;padding:16px">
   <div class="row"><h2 style="margin:0">Camera Barcode Scanner</h2><button type="button" id="closeScanner" class="danger" style="flex:0 0 auto">Close ✕</button></div>
   <p id="scannerMessage" class="muted">Camera start ho raha hai...</p>
-  <video id="scannerVideo" autoplay muted playsinline style="width:100%;max-height:55vh;background:#111;border-radius:9px"></video>
-  <p class="muted">Barcode ko camera ke samne seedha rakhein. Scan hone par value automatically fill ho jayegi.</p>
+  <div id="scannerViewport" style="position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:9px;overflow:hidden">
+   <video id="scannerVideo" autoplay muted playsinline style="display:block;width:100%;height:100%;object-fit:contain"></video>
+   <div aria-hidden="true" style="position:absolute;left:7%;top:33%;width:86%;height:34%;border:2px solid #21c77a;border-radius:8px;box-shadow:0 0 0 999px #0005;pointer-events:none"></div>
+   <div aria-hidden="true" style="position:absolute;left:7%;top:33%;width:86%;height:34%;border:1px dashed #fff;pointer-events:none"></div>
+  </div>
+  <canvas id="scannerCanvas" hidden></canvas>
+  <p class="muted">Barcode ko green frame ke andar seedha rakhein. Behtar roshni mein camera se thora fasla rakh kar scan karein. Scan hone par IMEI 1 automatically fill ho jayega.</p>
  </div>
 </div>
 <footer>DAR MOBILES PRO • Firebase Cloud Edition • Back up your data regularly</footer>
@@ -246,26 +251,48 @@ $('resetModel').onclick=()=>{$('modelForm').reset();$('modelId').value='';$('min
 $('imeiForm').onsubmit=e=>{e.preventDefault();let imei=$('imei').value.trim();if(db.phones.some(p=>p.imei.toLowerCase()===imei.toLowerCase()||($('imei2').value.trim()&&p.imei2.toLowerCase()===$('imei2').value.trim().toLowerCase()))){alert('This IMEI is already registered.');return}let m=model($('imeiModel').value);if(!m)return;db.phones.push({id:crypto.randomUUID(),modelId:m.id,imei,imei2:$('imei2').value.trim(),info:$('phoneInfo').value.trim(),cost:+$('phoneCost').value||m.cost,status:'In Stock'});e.target.reset();save();alert('Phone added to stock.')};
 $('stockSearch').oninput=render;
 
-// Camera-based barcode scanning: ZXing with higher-resolution laptop capture.
-let scanStream=null, scanFrame=null, scanTarget=null, scanBusy=false, scanControls=null;
+// Camera-based barcode scanning: center-crop + contrast enhancement for IMEI labels.
+let scanStream=null, scanFrame=null, scanTarget=null, scanBusy=false, scanReader=null, scanLastDecode=0;
 
 async function stopCameraScanner(){
   if(scanFrame) cancelAnimationFrame(scanFrame);
   scanFrame=null;
-  if(scanControls){
-    try{scanControls.stop();}catch(err){}
-    scanControls=null;
-  }
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
   const video=$('scannerVideo');
-  if(video) video.srcObject=null;
+  if(video){video.pause();video.srcObject=null;}
   $('cameraScanner').classList.add('hidden');
   scanBusy=false;
+  scanReader=null;
+}
+
+function enhanceBarcodeFrame(video,canvas){
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw||!vh)return false;
+
+  // Crop the middle band, matching the green guide displayed on the camera.
+  const sx=Math.round(vw*0.07), sy=Math.round(vh*0.33);
+  const sw=Math.max(1,Math.round(vw*0.86)), sh=Math.max(1,Math.round(vh*0.34));
+  const outW=1600, outH=Math.max(1,Math.round(outW*sh/sw));
+  canvas.width=outW; canvas.height=outH;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,sx,sy,sw,sh,0,0,outW,outH);
+
+  // Convert to grayscale and increase contrast to make barcode bars clearer.
+  const frame=ctx.getImageData(0,0,outW,outH), px=frame.data;
+  const contrast=1.65, intercept=128*(1-contrast);
+  for(let i=0;i<px.length;i+=4){
+    const gray=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    const value=Math.max(0,Math.min(255,gray*contrast+intercept));
+    px[i]=px[i+1]=px[i+2]=value;
+  }
+  ctx.putImageData(frame,0,0);
+  return true;
 }
 
 async function startCameraScanner(targetId){
   scanTarget=targetId;
   scanBusy=false;
+  scanLastDecode=0;
   if(!navigator.mediaDevices?.getUserMedia){
     alert('Camera access available nahi. Website HTTPS par open karein.');
     return;
@@ -273,57 +300,68 @@ async function startCameraScanner(targetId){
 
   try{
     $('cameraScanner').classList.remove('hidden');
-    $('scannerMessage').textContent='High-quality barcode scanner load ho raha hai...';
+    $('scannerMessage').textContent='High-quality camera scanner load ho raha hai...';
 
     const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
     const {BarcodeFormat, DecodeHintType}=await import('https://esm.sh/@zxing/library@0.21.3');
-
     const hints=new Map();
     hints.set(DecodeHintType.POSSIBLE_FORMATS,[
-      BarcodeFormat.CODE_128,
-      BarcodeFormat.CODE_39,
-      BarcodeFormat.ITF,
-      BarcodeFormat.EAN_13,
-      BarcodeFormat.EAN_8,
-      BarcodeFormat.UPC_A,
-      BarcodeFormat.UPC_E,
-      BarcodeFormat.CODABAR
+      BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
+      BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A,
+      BarcodeFormat.UPC_E, BarcodeFormat.CODABAR
     ]);
     hints.set(DecodeHintType.TRY_HARDER,true);
+    scanReader=new BrowserMultiFormatReader(hints,250);
 
-    const reader=new BrowserMultiFormatReader(hints,250);
-    const video=$('scannerVideo');
-    $('scannerMessage').textContent='IMEI barcode ko camera ke beech mein rakhein...';
-
-    scanControls=await reader.decodeFromConstraints({
+    scanStream=await navigator.mediaDevices.getUserMedia({
       audio:false,
       video:{
         facingMode:{ideal:'environment'},
-        width:{ideal:1280},
-        height:{ideal:720},
-        focusMode:{ideal:'continuous'}
-      }
-    },video,(result,error,controls)=>{
-      if(controls && !scanControls) scanControls=controls;
-      if(result && !scanBusy){
-        scanBusy=true;
-        const value=String(result.getText()||'').replace(/\D/g,'');
-        if(value.length>=14 && value.length<=16){
-          const target=$(scanTarget);
-          target.value=value;
-          target.dispatchEvent(new Event('input',{bubbles:true}));
-          if(scanTarget==='saleBarcodeSearch') findSalePhone(value);
-          stopCameraScanner();
-        }else{
-          $('scannerMessage').textContent='Barcode mila, lekin 14–16 digit IMEI nahi. IMEI 1 barcode dobara dikhayein.';
-          scanBusy=false;
-        }
+        width:{ideal:1920},
+        height:{ideal:1080},
+        frameRate:{ideal:30,max:30}
       }
     });
+    const video=$('scannerVideo');
+    video.srcObject=scanStream;
+    await video.play();
+    // Match the preview box to the actual camera ratio so the crop guide aligns exactly.
+    $('scannerViewport').style.aspectRatio=video.videoWidth+' / '+video.videoHeight;
+    $('scannerMessage').textContent='Barcode ko green frame ke andar rakhein...';
+
+    const canvas=$('scannerCanvas');
+    const scanLoop=async now=>{
+      if(!scanStream||scanBusy)return;
+      scanFrame=requestAnimationFrame(scanLoop);
+      if(now-scanLastDecode<160||video.readyState<2)return;
+      scanLastDecode=now;
+      try{
+        if(!enhanceBarcodeFrame(video,canvas))return;
+        const result=scanReader.decodeFromCanvas(canvas);
+        if(result){
+          const value=String(result.getText()||'').replace(/\\D/g,'');
+          if(value.length>=14&&value.length<=16){
+            scanBusy=true;
+            const target=$(scanTarget);
+            if(target){
+              target.value=value;
+              target.dispatchEvent(new Event('input',{bubbles:true}));
+            }
+            if(scanTarget==='saleBarcodeSearch')findSalePhone(value);
+            await stopCameraScanner();
+          }else{
+            $('scannerMessage').textContent='Barcode read hua, lekin 14–16 digit IMEI nahi. IMEI 1 ka barcode scan karein.';
+          }
+        }
+      }catch(err){
+        // NotFoundException is normal while the camera is searching for a barcode.
+      }
+    };
+    scanFrame=requestAnimationFrame(scanLoop);
   }catch(err){
-    console.error('Laptop barcode scanner error:',err);
+    console.error('Barcode scanner error:',err);
     await stopCameraScanner();
-    alert('Scanner start nahi hua. Chrome camera permission aur internet connection check karein.');
+    alert('Scanner start nahi hua. Chrome camera permission, HTTPS aur internet connection check karein.');
   }
 }
 

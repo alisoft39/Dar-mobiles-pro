@@ -51,6 +51,33 @@ jobs:
           }
           EOF
           npx cap add android
+                    npm install sharp
+
+          node -e '
+          const sharp = require("sharp");
+          const fs = require("fs");
+          const sizes = {
+            "mdpi": 48,
+            "hdpi": 72,
+            "xhdpi": 96,
+            "xxhdpi": 144,
+            "xxxhdpi": 192
+          };
+          (async () => {
+            for (const [density, size] of Object.entries(sizes)) {
+              const dir = `android/app/src/main/res/mipmap-${density}`;
+              fs.mkdirSync(dir, {recursive:true});
+              await sharp("android-icon.png")
+                .resize(size, size, {fit:"contain", background:"#080f1f"})
+                .png()
+                .toFile(`${dir}/ic_launcher.png`);
+              await sharp("android-icon.png")
+                .resize(size, size, {fit:"contain", background:"#080f1f"})
+                .png()
+                .toFile(`${dir}/ic_launcher_round.png`);
+            }
+          })().catch(e => { console.error(e); process.exit(1); });
+          '
           python -c "from pathlib import Path; p=Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s=s.replace('<application', '<uses-permission android:name=\"android.permission.CAMERA\" />\n    <application', 1); p.write_text(s)"
           npx cap sync android
 

@@ -67,11 +67,11 @@ jobs:
             for (const [density, size] of Object.entries(sizes)) {
               const dir = `android/app/src/main/res/mipmap-${density}`;
               fs.mkdirSync(dir, {recursive:true});
-              await sharp("dar mobiles logo.png")
+              await sharp("dar-mobiles-logo.png")
                 .resize(size, size, {fit:"contain", background:"#080f1f"})
                 .png()
                 .toFile(`${dir}/ic_launcher.png`);
-              await sharp("dar mobiles logo.png")
+              await sharp("dar-mobiles-logo.png")
                 .resize(size, size, {fit:"contain", background:"#080f1f"})
                 .png()
                 .toFile(`${dir}/ic_launcher_round.png`);

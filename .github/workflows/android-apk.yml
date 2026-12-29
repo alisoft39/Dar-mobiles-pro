@@ -1,0 +1,67 @@
+
+name: Build DAR MOBILES PRO Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Create Android App
+        run: |
+          mkdir -p www
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "DAR MOBILES PRO" "com.darmobilespro.app" --web-dir www
+          rm -f capacitor.config.ts
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.darmobilespro.app",
+            "appName": "DAR MOBILES PRO",
+            "webDir": "www",
+            "server": {
+              "url": "https://alisoft39.github.io/Dar-mobiles-pro/",
+              "cleartext": false,
+              "allowNavigation": [
+                "alisoft39.github.io"
+              ]
+            }
+          }
+          EOF
+          npx cap add android
+          python -c "from pathlib import Path; p=Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s=s.replace('<application', '<uses-permission android:name=\"android.permission.CAMERA\" />\n    <application', 1); p.write_text(s)"
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAR-MOBILES-PRO-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,11 @@
+{
+  "name": "DAR MOBILES PRO",
+  "short_name": "DAR MOBILES",
+  "description": "Mobile Inventory Management System",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#14213d"
+}

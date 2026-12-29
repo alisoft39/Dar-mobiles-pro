@@ -78,6 +78,9 @@ jobs:
             }
           })().catch(e => { console.error(e); process.exit(1); });
           '
+                    rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          
           python -c "from pathlib import Path; p=Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s=s.replace('<application', '<uses-permission android:name=\"android.permission.CAMERA\" />\n    <application', 1); p.write_text(s)"
           npx cap sync android
 

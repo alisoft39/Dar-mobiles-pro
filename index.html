@@ -332,12 +332,21 @@ async function startCameraScanner(targetId){
       }catch(e){console.debug('Native scan attempt:',e?.message||e);}
       if(ZXingReader&&!scanBusy){
         try{
-          const result=await ZXingReader.decodeFromVideoElement(video);
-          if(result&&acceptScannedText(result.getText()))return;
+          // Decode a fresh canvas frame. This avoids Safari/iOS issues that can
+          // occur when repeatedly invoking decodeFromVideoElement on the same video.
+          const frameWidth=video.videoWidth;
+          const frameHeight=video.videoHeight;
+          if(frameWidth>0&&frameHeight>0){
+            if(scanCanvas.width!==frameWidth)scanCanvas.width=frameWidth;
+            if(scanCanvas.height!==frameHeight)scanCanvas.height=frameHeight;
+            ctx.drawImage(video,0,0,frameWidth,frameHeight);
+            const result=ZXingReader.decodeFromCanvas(scanCanvas);
+            if(result&&acceptScannedText(result.getText()))return;
+          }
         }catch(e){
-          // NotFoundException is expected between frames; other errors are shown below.
+          // NotFoundException is expected between frames.
           if(e?.name!=='NotFoundException'&&!String(e?.message||'').toLowerCase().includes('not found')){
-            console.debug('ZXing frame attempt:',e?.message||e);
+            console.debug('ZXing canvas attempt:',e?.message||e);
           }
         }
       }
